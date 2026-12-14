@@ -1,0 +1,615 @@
+{
+  "info": {
+    "_postman_id": "a7f3c8e2-4b1d-4e9a-9c3f-1234567890ab",
+    "name": "Event-Planner",
+    "description": "Postman testing collection for the Event Planner REST API (`http://localhost:4000`).\n\n### Quick Start\n1. Start the server (`npm start`).\n2. Run **Auth -> Sign Up** (or **Auth -> Sign In**) to automatically store the JWT in `{{token}}`.\n3. Run **Create new event** to insert demo event data and automatically store `{{eventId}}`.\n4. Run the remaining endpoints (`Get all events`, `Specific event`, `Analytics`, `Update event details`, `State transition`, `Auto archive events`, `Delete an event`, etc.).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "eventId",
+      "value": "675f1a2b3c4d5e6f7a8b9c0d",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "description": "Authentication endpoints to register, sign in, and retrieve a Bearer JWT for protected `/api/events` routes.",
+      "item": [
+        {
+          "name": "API Health Check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api"
+              ]
+            },
+            "description": "Verifies that the Event Planner REST API is running."
+          },
+          "response": []
+        },
+        {
+          "name": "Sign Up",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.token) {",
+                  "        pm.collectionVariables.set(\"token\", res.token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alex Rivera\",\n  \"email\": \"alex.rivera@example.com\",\n  \"password\": \"Password123!\",\n  \"confirmPassword\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "signup"
+              ]
+            },
+            "description": "Registers a demo user account and saves the returned JWT to `{{token}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Sign In",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.token) {",
+                  "        pm.collectionVariables.set(\"token\", res.token);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alex.rivera@example.com\",\n  \"password\": \"Password123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/signin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "signin"
+              ]
+            },
+            "description": "Authenticates the demo user and saves the returned JWT to `{{token}}`."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
+            "description": "Fetches the currently authenticated user's profile using the Bearer JWT."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Create new event",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "    const res = pm.response.json();",
+              "    if (res.data && res.data._id) {",
+              "        pm.collectionVariables.set(\"eventId\", res.data._id);",
+              "    }",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventName\": \"Tech Innovators Summit 2027\",\n  \"location\": \"SMX Convention Center, Manila\",\n  \"startTime\": \"2027-03-15T09:00:00.000Z\",\n  \"endTime\": \"2027-03-15T17:00:00.000Z\",\n  \"capacity\": 150,\n  \"status\": \"Draft\",\n  \"description\": \"Annual full-stack engineering, AI, and cloud architecture conference with keynote sessions and hands-on workshops.\",\n  \"rsvpStatus\": \"Open\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/events",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "events"
+          ]
+        },
+        "description": "Creates a new Draft event with demo data and automatically saves its `_id` into `{{eventId}}`."
+      },
+      "response": []
+    },
+    {
+      "name": "Get all events",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    const res = pm.response.json();",
+              "    if (res.data && res.data.length > 0 && res.data[0]._id) {",
+              "        pm.collectionVariables.set(\"eventId\", res.data[0]._id);",
+              "    }",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/events?page=1&limit=10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "events"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "10"
+            },
+            {
+              "key": "status",
+              "value": "Draft",
+              "disabled": true
+            },
+            {
+              "key": "location",
+              "value": "Manila",
+              "disabled": true
+            },
+            {
+              "key": "search",
+              "value": "Summit",
+              "disabled": true
+            },
+            {
+              "key": "upcoming",
+              "value": "true",
+              "disabled": true
+            },
+            {
+              "key": "past",
+              "value": "true",
+              "disabled": true
+            },
+            {
+              "key": "from",
+              "value": "2027-01-01T00:00:00.000Z",
+              "disabled": true
+            },
+            {
+              "key": "to",
+              "value": "2027-12-31T23:59:59.999Z",
+              "disabled": true
+            },
+            {
+              "key": "minCapacity",
+              "value": "50",
+              "disabled": true
+            },
+            {
+              "key": "maxCapacity",
+              "value": "500",
+              "disabled": true
+            },
+            {
+              "key": "sortBy",
+              "value": "startTime",
+              "disabled": true
+            },
+            {
+              "key": "sortOrder",
+              "value": "asc",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Retrieves a paginated list of events. Optional filter/search/sort query parameters are pre-filled with demo values and can be toggled on."
+      },
+      "response": []
+    },
+    {
+      "name": "Specific event",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/events/{{eventId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "events",
+            "{{eventId}}"
+          ]
+        },
+        "description": "Fetches a single event by `{{eventId}}` including RSVP attendees and virtual capacity metrics."
+      },
+      "response": []
+    },
+    {
+      "name": "Analytics",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/events/analytics",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "events",
+            "analytics"
+          ]
+        },
+        "description": "Returns aggregated event counts, status breakdown, and capacity metrics."
+      },
+      "response": []
+    },
+    {
+      "name": "Update event details",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"eventName\": \"Tech Innovators Summit 2027 (Updated)\",\n  \"location\": \"Grand Ballroom, Shangri-La BGC\",\n  \"startTime\": \"2027-03-16T10:00:00.000Z\",\n  \"endTime\": \"2027-03-16T18:00:00.000Z\",\n  \"capacity\": 200,\n  \"description\": \"Updated venue and expanded seating capacity for keynote and breakout workshops.\",\n  \"rsvpStatus\": \"Open\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/events/{{eventId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "events",
+            "{{eventId}}"
+          ]
+        },
+        "description": "Updates details, schedule, and capacity for the event specified by `{{eventId}}`."
+      },
+      "response": []
+    },
+    {
+      "name": "Delete an event",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/events/{{eventId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "events",
+            "{{eventId}}"
+          ]
+        },
+        "description": "Permanently deletes an event by `{{eventId}}`. Only events with `status: \"Draft\"` can be hard-deleted."
+      },
+      "response": []
+    },
+    {
+      "name": "Auto archive events",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/events/archive-past",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "events",
+            "archive-past"
+          ]
+        },
+        "description": "Bulk-updates all non-Archived events whose `endTime` is in the past to `Archived`."
+      },
+      "response": []
+    },
+    {
+      "name": "State transition",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Published\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/events/{{eventId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "events",
+            "{{eventId}}",
+            "status"
+          ]
+        },
+        "description": "Transitions an event's status along the state machine (`Draft -> Published/Cancelled`, `Published -> Active/Completed/Cancelled`, `Active -> Completed/Cancelled`)."
+      },
+      "response": []
+    },
+    {
+      "name": "Bonus Features",
+      "description": "Additional Event Planner endpoints for RSVP registration, event duplication, and past-event creation for archive testing.",
+      "item": [
+        {
+          "name": "RSVP Registration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jamie Santos\",\n  \"email\": \"jamie.santos@example.com\",\n  \"rsvpStatus\": \"Going\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/events/{{eventId}}/rsvp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}",
+                "rsvp"
+              ]
+            },
+            "description": "Registers or updates an attendee RSVP (`Going`, `Maybe`, or `Not Going`) while enforcing capacity limits."
+          },
+          "response": []
+        },
+        {
+          "name": "Duplicate Event",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.data && res.data._id) {",
+                  "        pm.collectionVariables.set(\"eventId\", res.data._id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/events/{{eventId}}/duplicate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "events",
+                "{{eventId}}",
+                "duplicate"
+              ]
+            },
+            "description": "Clones an existing event into a new `[Copy]` Draft event and updates `{{eventId}}` to the cloned copy."
+          },
+          "response": []
+        },
+        {
+          "name": "Create past demo event (for archive testing)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const res = pm.response.json();",
+                  "    if (res.data && res.data._id) {",
+                  "        pm.collectionVariables.set(\"eventId\", res.data._id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventName\": \"Legacy Cloud Workshop 2025\",\n  \"location\": \"Makati Tech Hub\",\n  \"startTime\": \"2025-11-10T09:00:00.000Z\",\n  \"endTime\": \"2025-11-10T16:00:00.000Z\",\n  \"capacity\": 60,\n  \"status\": \"Published\",\n  \"description\": \"Demo past event used to test the Auto archive events endpoint.\",\n  \"rsvpStatus\": \"Closed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "events"
+              ]
+            },
+            "description": "Creates a past Published event so you can test `Auto archive events`."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

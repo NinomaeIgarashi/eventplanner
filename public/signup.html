@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign Up - Event Planner</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <div class="auth-split">
+      <aside class="auth-showcase">
+        <div class="showcase-logo">
+          <span class="logo-icon">EP</span>
+          <span>Event Planner Pro</span>
+        </div>
+
+        <div class="showcase-hero">
+          <h2>Get started in seconds with secure authentication.</h2>
+          <p>
+            Passwords are encrypted with bcryptjs before saving to MongoDB, and every session
+            receives a signed JSON Web Token (JWT).
+          </p>
+
+          <div class="feature-pills">
+            <div class="feature-pill">
+              <strong>Salted bcryptjs Password Hashing</strong>
+            </div>
+            <div class="feature-pill">
+              <strong>Stateless JWT Bearer Authorization</strong>
+            </div>
+            <div class="feature-pill">
+              <strong>Instant Access to Event Scheduling &amp; RSVPs</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-footer">
+          Event Planner &bull; Midterm + Final Integration Demo
+        </div>
+      </aside>
+
+      <main class="auth-wrapper">
+        <section class="auth-card">
+          <div class="brand-header">
+            <span class="brand-badge">Event Planner</span>
+            <h1>Create Account</h1>
+            <p>Sign up to start scheduling and managing events</p>
+          </div>
+
+          <nav class="auth-tabs" aria-label="Authentication navigation">
+            <a href="/signin" class="auth-tab">Sign In</a>
+            <a href="/signup" class="auth-tab active">Sign Up</a>
+          </nav>
+
+          <div id="authAlert" class="alert" role="alert"></div>
+
+          <form id="signupForm" novalidate>
+            <div class="form-group">
+              <label for="name">Full Name</label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                placeholder="Juan Dela Cruz"
+                autocomplete="name"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email Address</label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="password">Password (min. 6 characters)</label>
+              <div class="input-wrap">
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  placeholder="Create a strong password"
+                  autocomplete="new-password"
+                  minlength="6"
+                  required
+                />
+                <button type="button" class="toggle-password" data-target="password">Show</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="confirmPassword">Confirm Password</label>
+              <div class="input-wrap">
+                <input
+                  type="password"
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  placeholder="Re-enter your password"
+                  autocomplete="new-password"
+                  minlength="6"
+                  required
+                />
+                <button type="button" class="toggle-password" data-target="confirmPassword">Show</button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+          </form>
+
+          <p class="auth-footer">
+            Already have an account? <a href="/signin">Sign in here</a>
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <script src="/js/auth.js"></script>
+  </body>
+</html>

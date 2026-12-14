@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard - Event Planner Pro</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="navbar-brand">
+        <span class="brand-mark">EP</span>
+        <span>Event Planner Pro</span>
+      </div>
+      <div class="navbar-actions">
+        <button type="button" id="profileBtn" class="user-pill" title="View JWT session details">
+          <span id="userInfo">Loading...</span>
+          <span class="jwt-badge">JWT Active</span>
+        </button>
+        <button type="button" id="signOutBtn" class="btn btn-secondary btn-sm">Sign Out</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="page-header">
+        <div>
+          <h1>Event Operations Dashboard</h1>
+          <p>Schedule events, manage state transitions, track RSVPs, and archive past schedules.</p>
+        </div>
+        <div class="header-buttons">
+          <button type="button" id="archivePastBtn" class="btn btn-warning">
+            Auto-Archive Past Events
+          </button>
+          <button type="button" id="openCreateModalBtn" class="btn btn-primary">
+            + Schedule Event
+          </button>
+        </div>
+      </div>
+
+      <!-- Analytics Summary -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Events</div>
+          <div class="stat-value" id="statTotal">-</div>
+          <div class="stat-sub">Across all statuses</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Upcoming Events</div>
+          <div class="stat-value" id="statUpcoming">-</div>
+          <div class="stat-sub">Scheduled from now</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Past Events</div>
+          <div class="stat-value" id="statPast">-</div>
+          <div class="stat-sub">Eligible for archiving</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Capacity</div>
+          <div class="stat-value" id="statCapacity">-</div>
+          <div class="stat-sub" id="statAvgCapacity">Avg: - per event</div>
+        </div>
+      </section>
+
+      <!-- Status Breakdown Strip -->
+      <section class="status-strip">
+        <strong style="font-size: 13px; color: var(--text-secondary)">Status Breakdown:</strong>
+        <div class="status-strip-items" id="statusBreakdown"></div>
+      </section>
+
+      <!-- Events Catalog -->
+      <section class="card">
+        <div class="quick-tabs" id="timeTabs">
+          <button type="button" class="quick-tab active" data-time="all">All Events</button>
+          <button type="button" class="quick-tab" data-time="upcoming">Upcoming Only</button>
+          <button type="button" class="quick-tab" data-time="past">Past Events</button>
+        </div>
+
+        <div class="toolbar">
+          <input type="text" id="searchInput" placeholder="Search by event name or location..." />
+          <select id="statusFilter">
+            <option value="">All Statuses</option>
+            <option value="Draft">Draft</option>
+            <option value="Published">Published</option>
+            <option value="Active">Active</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+            <option value="Archived">Archived</option>
+          </select>
+          <select id="sortByFilter">
+            <option value="startTime">Sort: Start Time</option>
+            <option value="capacity">Sort: Capacity</option>
+            <option value="eventName">Sort: Name</option>
+            <option value="createdAt">Sort: Created Date</option>
+          </select>
+          <select id="sortOrderFilter">
+            <option value="asc">Order: Ascending</option>
+            <option value="desc">Order: Descending</option>
+          </select>
+          <button type="button" id="refreshBtn" class="btn btn-secondary">Refresh</button>
+        </div>
+
+        <div id="eventsGrid" class="events-grid">
+          <div class="empty-state">Loading events...</div>
+        </div>
+
+        <div class="pagination-bar">
+          <span id="paginationInfo">Showing 0 events</span>
+          <div style="display: flex; gap: 8px">
+            <button type="button" id="prevPageBtn" class="btn btn-secondary btn-sm">Previous</button>
+            <button type="button" id="nextPageBtn" class="btn btn-secondary btn-sm">Next</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Create / Edit Event Modal -->
+    <div class="modal-backdrop" id="eventModalBackdrop" aria-hidden="true">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
+        <div class="modal-header">
+          <h2 id="eventModalTitle">Schedule New Event</h2>
+          <button type="button" class="modal-close" data-close="eventModalBackdrop">&times;</button>
+        </div>
+        <div id="eventModalAlert" class="alert" role="alert"></div>
+        <form id="eventForm">
+          <input type="hidden" id="editEventId" />
+          <div class="form-group">
+            <label for="eventName">Event Name</label>
+            <input type="text" id="eventName" required placeholder="Annual Product Summit" />
+          </div>
+          <div class="form-group">
+            <label for="location">Location</label>
+            <input type="text" id="location" required placeholder="Grand Convention Hall" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="startTime">Start Time</label>
+              <input type="datetime-local" id="startTime" required />
+            </div>
+            <div class="form-group">
+              <label for="endTime">End Time</label>
+              <input type="datetime-local" id="endTime" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="capacity">Capacity</label>
+              <input type="number" id="capacity" min="1" value="50" required />
+            </div>
+            <div class="form-group" id="createStatusGroup">
+              <label for="status">Initial Status</label>
+              <select id="status">
+                <option value="Draft">Draft</option>
+                <option value="Published">Published</option>
+                <option value="Active">Active</option>
+              </select>
+            </div>
+            <div class="form-group" id="editRsvpStatusGroup" style="display: none">
+              <label for="eventRsvpStatus">RSVP Registration</label>
+              <select id="eventRsvpStatus">
+                <option value="Open">Open</option>
+                <option value="Closed">Closed</option>
+                <option value="Full">Full</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" rows="3" placeholder="Agenda, speakers, or notes..."></textarea>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-close="eventModalBackdrop">Cancel</button>
+            <button type="submit" id="eventSubmitBtn" class="btn btn-primary">Create Event</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Event Details & RSVP Modal -->
+    <div class="modal-backdrop" id="rsvpModalBackdrop" aria-hidden="true">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rsvpModalTitle">
+        <div class="modal-header">
+          <h2 id="rsvpModalTitle">Event Details &amp; RSVPs</h2>
+          <button type="button" class="modal-close" data-close="rsvpModalBackdrop">&times;</button>
+        </div>
+        <div id="rsvpModalAlert" class="alert" role="alert"></div>
+        <div id="rsvpEventSummary" style="margin-bottom: 16px; font-size: 13.5px; color: var(--text-secondary)"></div>
+
+        <form id="rsvpForm" style="padding: 14px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 16px">
+          <input type="hidden" id="rsvpEventId" />
+          <strong style="display: block; font-size: 13.5px; margin-bottom: 10px">Register Attendee RSVP</strong>
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom: 10px">
+              <label for="rsvpName">Attendee Name</label>
+              <input type="text" id="rsvpName" required placeholder="Full Name" />
+            </div>
+            <div class="form-group" style="margin-bottom: 10px">
+              <label for="rsvpEmail">Attendee Email</label>
+              <input type="email" id="rsvpEmail" required placeholder="attendee@example.com" />
+            </div>
+          </div>
+          <div class="form-row" style="align-items: end">
+            <div class="form-group" style="margin-bottom: 0">
+              <label for="rsvpChoice">RSVP Response</label>
+              <select id="rsvpChoice">
+                <option value="Going">Going</option>
+                <option value="Maybe">Maybe</option>
+                <option value="Not Going">Not Going</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit RSVP</button>
+          </div>
+        </form>
+
+        <div>
+          <strong style="font-size: 13.5px">Attendee List (<span id="rsvpCountLabel">0</span>)</strong>
+          <div id="rsvpAttendeeList" class="rsvp-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Profile & JWT Inspector Modal -->
+    <div class="modal-backdrop" id="profileModalBackdrop" aria-hidden="true">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+        <div class="modal-header">
+          <h2 id="profileModalTitle">Authenticated Session &amp; JWT</h2>
+          <button type="button" class="modal-close" data-close="profileModalBackdrop">&times;</button>
+        </div>
+        <div id="profileDetails" style="font-size: 14px; margin-bottom: 14px"></div>
+        <div class="form-group">
+          <label>Active JSON Web Token (Bearer)</label>
+          <div id="jwtTokenPreview" class="code-block"></div>
+        </div>
+        <div class="form-group" style="margin-bottom: 0">
+          <label>Decoded JWT Payload</label>
+          <div id="jwtPayloadPreview" class="code-block"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="copyTokenBtn" class="btn btn-secondary">Copy Token</button>
+          <button type="button" class="btn btn-primary" data-close="profileModalBackdrop">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-backdrop" id="deleteModalBackdrop" aria-hidden="true">
+      <div class="modal" style="max-width: 420px" role="dialog" aria-modal="true">
+        <div class="modal-header">
+          <h2>Delete Draft Event</h2>
+          <button type="button" class="modal-close" data-close="deleteModalBackdrop">&times;</button>
+        </div>
+        <p style="font-size: 14px; color: var(--text-secondary)">
+          Are you sure you want to permanently delete <strong id="deleteEventNameLabel"></strong>?
+          This action cannot be undone.
+        </p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="deleteModalBackdrop">Cancel</button>
+          <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Delete Draft</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/dashboard.js"></script>
+  </body>
+</html>
